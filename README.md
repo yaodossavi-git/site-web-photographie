@@ -1,2 +1,2 @@
 # Site-web-photographie
-Site web de freelancing évèneùentiel.
+Site web de freelancing évènementiel.
