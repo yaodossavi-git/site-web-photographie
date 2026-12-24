@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maison Nacre — Photographie & Vidéo sur Mesure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- EN-TÊTE PROFESSIONNEL -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="index.html" class="brand-logo">
+                <div class="brand-monogram"><img src="images/logo_site.png" alt="Logo Maison Nacre"></div>
+                <div class="brand-text">
+                    <span class="brand-name">Maison Nacre</span>
+                    <span class="brand-tagline">Photo & Création Vidéo</span>
+                </div>
+            </a>
+
+            <nav class="main-nav" id="mainNav" aria-label="Navigation principale">
+                <a href="prestations.html" class="nav-link">Mes Services</a>
+                <a href="#a-propos" class="nav-link">À Propos</a>
+                <a href="#faq" class="nav-link">FAQ</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+                <div class="mobile-nav-auth" id="mobileAuthArea"></div>
+            </nav>
+
+            <div class="header-actions" id="headerAuthArea">
+                <button class="btn btn-outline btn-sm" onclick="openAuthModal('login')">Se connecter</button>
+                <button class="btn btn-primary btn-sm" onclick="openAuthModal('register')">S'inscrire</button>
+            </div>
+
+            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav">
+                <span class="hamburger-lines" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <!-- BANNIÈRE PRINCIPALE (HERO) -->
+    <section class="hero-section">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+            <!--<span class="hero-eyebrow">Photographie & Vidéographie d'Émotion</span>-->
+            <h1 class="hero-title" id="heroTypewriter">Je capture vos instants, je donne vie à vos idées.</h1>
+            <p class="hero-subtitle" id="heroSubtitleTypewriter">
+                Je filme, je monte, je crée du contenu sur mesure pour vos événements privés et votre activité professionnelle.
+            </p>
+            <div class="hero-cta-group">
+                <a href="prestations.html" class="btn btn-primary">Choisir ma prestation</a>
+                <a href="#portfolio" class="btn btn-powder">Découvrir mes réalisations</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- APERÇU DES UNIVERS -->
+    <section id="portfolio" class="section-padding">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-kicker">Portfolio & Savoir-Faire</span>
+                <h2 class="section-title">Des souvenirs intemporels et une image de marque affirmée</h2>
+                <p class="section-desc">
+                    Chaque projet bénéficie d'une direction artistique douce, lumineuse et fidèle à votre histoire.
+                </p>
+            </div>
+
+            <div class="portfolio-carousel-wrap">
+                <button type="button" class="carousel-arrow prev" id="portfolioPrevBtn" onclick="scrollPortfolio(-1)" aria-label="Travaux précédents">&lt;</button>
+
+                <div class="portfolio-grid" id="portfolioTrack">
+                    <div class="portfolio-item">
+                        <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=80" alt="Événements privés et anniversaires">
+                        <div class="portfolio-caption">
+                            <span>Particuliers</span>
+                            <h4>Événements Privés & Vlogs Souvenirs</h4>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <img src="https://images.unsplash.com/photo-1594552072238-b8a33785b261?auto=format&fit=crop&w=800&q=80" alt="Préparatifs de mariage">
+                        <div class="portfolio-caption">
+                            <span>Mariage</span>
+                            <h4>Préparatifs & Coulisses du Jour J</h4>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80" alt="Création de contenu auto-entrepreneurs">
+                        <div class="portfolio-caption">
+                            <span>Professionnels</span>
+                            <h4>Création de Contenu & Réseaux Sociaux</h4>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <img src="https://images.unsplash.com/photo-1558636508-e0db3814bd1d?auto=format&fit=crop&w=800&q=80" alt="Anniversaires et fêtes de famille">
+                        <div class="portfolio-caption">
+                            <span>Anniversaires</span>
+                            <h4>Célébrations, Baptêmes & Moments Forts</h4>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=800&q=80" alt="Reels, TikTok et gestion de comptes">
+                        <div class="portfolio-caption">
+                            <span>Réseaux Sociaux</span>
+                            <h4>Reels Dynamiques & Stratégie Digitale</h4>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <img src="https://images.unsplash.com/photo-1634812932028-3baa37d90b52?auto=format&fit=crop&w=800&q=80" alt="Captation vidéo et tournage caméra">
+                        <div class="portfolio-caption">
+                            <span>Vidéographie</span>
+                            <h4>Tournage 4K & Montage Cinéma</h4>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <img src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=800&q=80" alt="Shooting portrait, grossesse et naissance">
+                        <div class="portfolio-caption">
+                            <span>Shootings</span>
+                            <h4>Grossesse, Naissance & Portraits</h4>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80" alt="Reportage photo et vidéo complet">
+                        <div class="portfolio-caption">
+                            <span>Reportage</span>
+                            <h4>Grands Chapitres & Émotions sur Mesure</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="carousel-arrow next" id="portfolioNextBtn" onclick="scrollPortfolio(1)" aria-label="Voir les autres travaux">&gt;</button>
+            </div>
+
+            <div style="text-align: center; margin-top: 44px;">
+                <a href="prestations.html" class="btn btn-primary">Explorer toutes les prestations →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- À PROPOS -->
+    <section id="a-propos" class="section-padding section-alt">
+        <div class="container about-grid">
+            <div class="about-image-frame">
+                <img src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=900&q=80" alt="Photographe et vidéaste en action">
+            </div>
+            <div>
+                <span class="section-kicker">À Propos</span>
+                <h2 class="section-title" id="aboutTypewriter">Une approche sensible, discrète et créative</h2>
+                <p style="margin-bottom: 16px; color: var(--khaki-dark);">
+                    Passionnée par l'image et le storytelling, j'accompagne aussi bien les familles lors de leurs plus beaux chapitres (grossesse, naissance, baby shower, mariage) que les indépendants souhaitant valoriser leur savoir-faire en ligne.
+                </p>
+                <p style="color: var(--khaki-muted);">
+                    Mon objectif : capturer la spontanéité d'un regard, l'émotion des coulisses et l'énergie de votre entreprise à travers des montages fluides et esthétiques.
+                </p>
+
+                <div class="about-stats">
+                    <div class="stat-box">
+                        <strong>100%</strong>
+                        <span>Montage sur mesure</span>
+                    </div>
+                    <div class="stat-box">
+                        <strong>48h</strong>
+                        <span>Premier retour après demande</span>
+                    </div>
+                    <div class="stat-box">
+                        <strong>4K</strong>
+                        <span>Qualité cinéma & réseaux</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section-padding">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-kicker">Questions Fréquentes</span>
+                <h2 class="section-title">Tout ce qu'il faut savoir avant de réserver</h2>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Comment se déroule la réservation d'une prestation ?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        Créez votre espace client ou connectez-vous, choisissez votre statut (Particulier ou Professionnel) ainsi que la prestation souhaitée, puis remplissez le formulaire détaillé. Je reçois instantanément votre fiche récapitulative par e-mail et vous recontacte sous 24 à 48h.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Dans quels délais reçois-je mes vidéos et montages ?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        Pour les formats courts et réseaux sociaux (Reels, TikTok), la livraison s'effectue sous 3 à 5 jours ouvrés. Pour les vlogs d'événements privés et préparatifs de mariage, comptez 1 à 2 semaines selon la durée du montage.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Proposez-vous des accompagnements mensuels pour les auto-entrepreneurs ?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        Oui ! Je propose aussi bien des sessions ponctuelles de tournage que des formules complètes incluant tournage, montage, planification éditoriale et gestion de vos réseaux sociaux.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PIED DE PAGE -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">Maison Nacre</div>
+                    <p style="color: rgba(246,241,234,0.8); font-size: 0.92rem; max-width: 340px;">
+                        Photographie & création vidéo sur mesure pour particuliers et professionnels.
+                    </p>
+                </div>
+                <div>
+                    <h4 style="color: var(--powder-pink); margin-bottom: 14px; font-size: 1.15rem;">Navigation</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Accueil</a></li>
+                        <li><a href="prestations.html">Mes Services</a></li>
+                        <li><a href="#a-propos">À Propos</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="color: var(--powder-pink); margin-bottom: 14px; font-size: 1.15rem;">Réseaux Sociaux</h4>
+                    <div class="footer-social-list">
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Instagram" title="Instagram">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2m0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95zm8.95 1.35a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3M12 6.85A5.15 5.15 0 1 1 6.85 12 5.15 5.15 0 0 1 12 6.85m0 1.8A3.35 3.35 0 1 0 15.35 12 3.35 3.35 0 0 0 12 8.65"/></svg>
+                        </a>
+                        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="TikTok" title="TikTok">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82s.51.5 0 0A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48"/></svg>
+                        </a>
+                        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="YouTube" title="YouTube">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42A2.5 2.5 0 0 0 2.42 7.19 26 26 0 0 0 2 12a26 26 0 0 0 .42 4.81 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.42-4.81M10 15V9l5.2 3z"/></svg>
+                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Facebook" title="Facebook">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.5l.5-3H13V9.5c0-.28.22-.5.5-.5"/></svg>
+                        </a>
+                    </div>
+                    <p style="color: rgba(246,241,234,0.78); font-size: 0.88rem;">
+                        Contact direct : <a href="mailto:delannoyfrankreich1914@gmail.com" style="color: var(--powder-pink); text-decoration: underline;">delannoyfrankreich1914@gmail.com</a>
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Maison Nacre — Tous droits réservés.
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALE AUTHENTIFICATION CLIENT -->
+    <div class="modal-backdrop" id="authModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeAuthModal()">×</button>
+            <h3 style="font-size: 1.85rem; text-align: center;">Espace Client</h3>
+            <p style="text-align: center; font-size: 0.9rem; color: var(--khaki-muted); margin-top: 4px;">
+                Accédez à votre espace personnel pour réserver votre prestation.
+            </p>
+
+            <div class="auth-tabs">
+                <button class="auth-tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Connexion</button>
+                <button class="auth-tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Inscription</button>
+            </div>
+
+            <!-- Formulaire Connexion -->
+            <form id="loginForm" onsubmit="handleAuthSubmit(event, 'login')">
+                <div class="form-group">
+                    <label class="form-label">Adresse e-mail</label>
+                    <input type="email" class="form-control" id="loginEmail" placeholder="exemple@domaine.fr" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="loginPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Se connecter</button>
+            </form>
+
+            <!-- Formulaire Inscription -->
+            <form id="registerForm" style="display: none;" onsubmit="handleAuthSubmit(event, 'register')">
+                <div class="form-group">
+                    <label class="form-label">Nom complet</label>
+                    <input type="text" class="form-control" id="regName" placeholder="Camille Laurent" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Adresse e-mail</label>
+                    <input type="email" class="form-control" id="regEmail" placeholder="camille@domaine.fr" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Téléphone</label>
+                    <input type="tel" class="form-control" id="regPhone" placeholder="06 12 34 56 78" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="regPassword" placeholder="Choisissez un mot de passe" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Créer mon compte</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-notification" id="toast"></div>
+    <script src="js/app.js"></script>
+</body>
+</html>

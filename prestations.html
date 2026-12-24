@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Services & Prestations — Maison Nacre</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="index.html" class="brand-logo">
+                <div class="brand-monogram"><img src="images/logo_site.png" alt="Logo Maison Nacre"></div>
+                <div class="brand-text">
+                    <span class="brand-name">Maison Nacre</span>
+                    <span class="brand-tagline">Photo & Création Vidéo</span>
+                </div>
+            </a>
+
+            <nav class="main-nav" id="mainNav" aria-label="Navigation principale">
+                <a href="prestations.html" class="nav-link active">Mes Services</a>
+                <a href="index.html#a-propos" class="nav-link">À Propos</a>
+                <a href="index.html#faq" class="nav-link">FAQ</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+                <div class="mobile-nav-auth" id="mobileAuthArea"></div>
+            </nav>
+
+            <div class="header-actions" id="headerAuthArea">
+                <button class="btn btn-outline btn-sm" onclick="openAuthModal('login')">Se connecter</button>
+                <button class="btn btn-primary btn-sm" onclick="openAuthModal('register')">S'inscrire</button>
+            </div>
+
+            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav">
+                <span class="hamburger-lines" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <section class="section-padding">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-kicker">Prestations sur Mesure</span>
+                <h1 class="section-title">Choisissez votre prestation</h1>
+                <p class="section-desc">
+                    Sélectionnez votre profil ci-dessous pour découvrir les formules adaptées à vos besoins.
+                </p>
+            </div>
+
+            <!-- SÉLECTEUR PARTICULIER / PROFESSIONNEL -->
+            <div class="status-switcher-wrap">
+                <div class="status-switcher" role="tablist">
+                    <button class="status-tab active" id="btnParticulier" onclick="selectProfileCategory('Particulier')">
+                        Particulier
+                    </button>
+                    <button class="status-tab" id="btnProfessionnel" onclick="selectProfileCategory('Professionnel')">
+                        Je suis un professionnel
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTENU : PARTICULIER -->
+            <div id="panelParticulier" class="prestations-grid">
+                <!-- Carte 1 : Événements Privés -->
+                <article class="service-card">
+                    <img class="service-card-img" src="https://images.unsplash.com/photo-1558636508-e0db3814bd1d?auto=format&fit=crop&w=900&q=85" alt="Gâteau d'anniversaire et événements privés">
+                    <div class="service-card-body">
+                        <span class="service-badge">Particulier</span>
+                        <h3 class="service-card-title">Événements Privés</h3>
+                        <ul class="service-card-list">
+                            <li>Anniversaires, baptêmes, baby shower</li>
+                            <li>Shooting de grossesse et/ou shooting de naissance</li>
+                            <li>Réalisation d'un vlog / montage vidéo de l'événement</li>
+                        </ul>
+                        <button class="btn btn-powder" onclick="chooseServiceAndProceed('Particulier', 'Événements Privés (Anniversaire, Baptême, Baby Shower, Grossesse/Naissance)')">
+                            Sélectionner
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Carte 2 : Préparatifs des Mariés -->
+                <article class="service-card">
+                    <img class="service-card-img" src="https://images.unsplash.com/photo-1594552072238-b8a33785b261?auto=format&fit=crop&w=900&q=85" alt="Robe de mariée et préparatifs">
+                    <div class="service-card-body">
+                        <span class="service-badge">Particulier</span>
+                        <h3 class="service-card-title">Préparatifs des Mariés</h3>
+                        <ul class="service-card-list">
+                            <li>Filmer les coulisses de votre Jour J</li>
+                            <li>Coiffure, maquillage, habillage et détails précieux</li>
+                            <li>Captation des émotions en coulisses & montage souvenir</li>
+                        </ul>
+                        <button class="btn btn-powder" onclick="chooseServiceAndProceed('Particulier', 'Préparatifs des Mariés (Coulisses Jour J, Coiffure, Maquillage, Habillage)')">
+                            Sélectionner
+                        </button>
+                    </div>
+                </article>
+            </div>
+
+            <!-- CONTENU : PROFESSIONNEL -->
+            <div id="panelProfessionnel" class="prestations-grid single-centered" style="display: none;">
+                <article class="service-card">
+                    <img class="service-card-img" src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=900&q=85" alt="Création de contenu pour auto-entrepreneurs">
+                    <div class="service-card-body">
+                        <span class="service-badge">Professionnel</span>
+                        <h3 class="service-card-title">Création de contenu pour auto-entrepreneurs</h3>
+                        <ul class="service-card-list">
+                            <li>Je m'occupe de vos vidéos (tournage & montage dynamique)</li>
+                            <li>Création de votre contenu visuel sur mesure</li>
+                            <li>Gestion de vos réseaux sociaux et de votre/vos page(s)</li>
+                        </ul>
+                        <button class="btn btn-powder" onclick="chooseServiceAndProceed('Professionnel', 'Création de contenu pour auto-entrepreneurs & gestion RS')">
+                            Sélectionner
+                        </button>
+                    </div>
+                </article>
+            </div>
+
+            <div class="recontact-wrap">
+                <div class="recontact-banner">
+                    Après votre sélection, je vous recontacte !
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">Maison Nacre</div>
+                    <p style="color: rgba(246,241,234,0.8); font-size: 0.92rem; max-width: 340px;">
+                        Photographie & création vidéo sur mesure pour particuliers et professionnels.
+                    </p>
+                </div>
+                <div>
+                    <h4 style="color: var(--powder-pink); margin-bottom: 14px; font-size: 1.15rem;">Navigation</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Accueil</a></li>
+                        <li><a href="prestations.html">Mes Services</a></li>
+                        <li><a href="index.html#a-propos">À Propos</a></li>
+                        <li><a href="index.html#faq">FAQ</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="color: var(--powder-pink); margin-bottom: 14px; font-size: 1.15rem;">Réseaux Sociaux</h4>
+                    <div class="footer-social-list">
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Instagram" title="Instagram">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2m0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95zm8.95 1.35a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3M12 6.85A5.15 5.15 0 1 1 6.85 12 5.15 5.15 0 0 1 12 6.85m0 1.8A3.35 3.35 0 1 0 15.35 12 3.35 3.35 0 0 0 12 8.65"/></svg>
+                        </a>
+                        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="TikTok" title="TikTok">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82s.51.5 0 0A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48"/></svg>
+                        </a>
+                        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="YouTube" title="YouTube">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42A2.5 2.5 0 0 0 2.42 7.19 26 26 0 0 0 2 12a26 26 0 0 0 .42 4.81 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.42-4.81M10 15V9l5.2 3z"/></svg>
+                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Facebook" title="Facebook">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.5l.5-3H13V9.5c0-.28.22-.5.5-.5"/></svg>
+                        </a>
+                    </div>
+                    <p style="color: rgba(246,241,234,0.78); font-size: 0.88rem;">
+                        Contact direct : <a href="mailto:delannoyfrankreich1914@gmail.com" style="color: var(--powder-pink); text-decoration: underline;">delannoyfrankreich1914@gmail.com</a>
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Maison Nacre — Photographie & Vidéo sur Mesure.
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALE AUTHENTIFICATION CLIENT -->
+    <div class="modal-backdrop" id="authModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeAuthModal()">×</button>
+            <h3 style="font-size: 1.85rem; text-align: center;">Espace Client</h3>
+            <p style="text-align: center; font-size: 0.9rem; color: var(--khaki-muted); margin-top: 4px;">
+                Connectez-vous ou inscrivez-vous pour finaliser votre demande.
+            </p>
+
+            <div class="auth-tabs">
+                <button class="auth-tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Connexion</button>
+                <button class="auth-tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Inscription</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleAuthSubmit(event, 'login')">
+                <div class="form-group">
+                    <label class="form-label">Adresse e-mail</label>
+                    <input type="email" class="form-control" id="loginEmail" placeholder="exemple@domaine.fr" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="loginPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Se connecter</button>
+            </form>
+
+            <form id="registerForm" style="display: none;" onsubmit="handleAuthSubmit(event, 'register')">
+                <div class="form-group">
+                    <label class="form-label">Nom complet</label>
+                    <input type="text" class="form-control" id="regName" placeholder="Camille Laurent" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Adresse e-mail</label>
+                    <input type="email" class="form-control" id="regEmail" placeholder="camille@domaine.fr" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Téléphone</label>
+                    <input type="tel" class="form-control" id="regPhone" placeholder="06 12 34 56 78" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="regPassword" placeholder="Choisissez un mot de passe" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Créer mon compte</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-notification" id="toast"></div>
+    <script src="js/app.js"></script>
+</body>
+</html>

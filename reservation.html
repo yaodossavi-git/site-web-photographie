@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finaliser ma demande — Maison Nacre</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Librairie jsPDF pour générer le vrai fichier PDF de la demande -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="index.html" class="brand-logo">
+                <div class="brand-monogram"><img src="images/logo_site.png" alt="Logo Maison Nacre"></div>
+                <div class="brand-text">
+                    <span class="brand-name">Maison Nacre</span>
+                    <span class="brand-tagline">Photo & Création Vidéo</span>
+                </div>
+            </a>
+
+            <nav class="main-nav" id="mainNav" aria-label="Navigation principale">
+                <a href="prestations.html" class="nav-link">Mes Services</a>
+                <a href="index.html#a-propos" class="nav-link">À Propos</a>
+                <a href="index.html#faq" class="nav-link">FAQ</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+                <div class="mobile-nav-auth" id="mobileAuthArea"></div>
+            </nav>
+
+            <div class="header-actions" id="headerAuthArea">
+                <button class="btn btn-outline btn-sm" onclick="openAuthModal('login')">Se connecter</button>
+                <button class="btn btn-primary btn-sm" onclick="openAuthModal('register')">S'inscrire</button>
+            </div>
+
+            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav">
+                <span class="hamburger-lines" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <section class="section-padding">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-kicker">Réservation & Devis Personnalisé</span>
+                <h1 class="section-title">Parlez-moi de votre projet</h1>
+                <p class="section-desc">
+                    Complétez les informations ci-dessous. Votre dossier PDF sera transmis directement à notre studio et je vous recontacterai rapidement.
+                </p>
+            </div>
+
+            <div class="booking-layout">
+                <!-- RÉCAPITULATIF DE LA SÉLECTION -->
+                <aside class="booking-summary-card">
+                    <span class="service-badge">Votre Sélection</span>
+                    <h3 style="font-size: 1.6rem; margin-bottom: 16px;">Récapitulatif</h3>
+
+                    <div style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle);">
+                        <div style="font-size: 0.82rem; color: var(--khaki-muted); text-transform: uppercase; letter-spacing: 0.06em;">Statut choisi</div>
+                        <strong id="summaryStatus" style="font-size: 1.05rem; color: var(--brown-deep);">Particulier</strong>
+                    </div>
+
+                    <div style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle);">
+                        <div style="font-size: 0.82rem; color: var(--khaki-muted); text-transform: uppercase; letter-spacing: 0.06em;">Prestation sélectionnée</div>
+                        <strong id="summaryService" style="font-size: 1.05rem; color: var(--brown-deep);">Événements Privés</strong>
+                    </div>
+
+                    <a href="prestations.html" class="btn btn-outline btn-sm" style="width: 100%; margin-bottom: 20px;">
+                        Modifier la prestation
+                    </a>
+
+                    <div style="background: var(--bg-beige); padding: 16px; border-radius: var(--radius-md); font-size: 0.88rem; color: var(--khaki-dark);">
+                        <strong>Engagement qualité :</strong> Aucun acompte n'est débité sur cette page. Nous validons ensemble le cahier des charges avant toute confirmation.
+                    </div>
+                </aside>
+
+                <!-- FORMULAIRE PROFESSIONNEL -->
+                <div class="booking-form-card">
+                    <!-- Bandeau invite connexion/inscription si non connecté -->
+                    <div class="auth-gate-box" id="authPromptBanner">
+                        <div>
+                            <strong style="color: var(--brown-deep); display: block;">Vous avez déjà un compte client ?</strong>
+                            <span style="font-size: 0.88rem; color: var(--khaki-dark);">Connectez-vous ou inscrivez-vous pour pré-remplir vos coordonnées et suivre votre dossier.</span>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="openAuthModal('login')">Connexion</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="openAuthModal('register')">Inscription</button>
+                        </div>
+                    </div>
+
+                    <form id="bookingForm" onsubmit="submitBookingForm(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Votre statut *</label>
+                                <select class="form-control" id="fieldStatus" onchange="syncFormStatus(this.value)" required>
+                                    <option value="Particulier">Particulier</option>
+                                    <option value="Professionnel">Professionnel (Auto-entrepreneur / Entreprise)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Prestation souhaitée *</label>
+                                <select class="form-control" id="fieldService" onchange="syncFormService(this.value)" required>
+                                    <option value="Événements Privés (Anniversaire, Baptême, Baby Shower, Grossesse/Naissance)">Événements Privés</option>
+                                    <option value="Préparatifs des Mariés (Coulisses Jour J, Coiffure, Maquillage, Habillage)">Préparatifs des Mariés</option>
+                                    <option value="Création de contenu pour auto-entrepreneurs & gestion RS">Création de contenu pour auto-entrepreneurs</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Nom et Prénom *</label>
+                                <input type="text" class="form-control" id="fieldFullName" placeholder="Ex: Camille Laurent" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Adresse e-mail *</label>
+                                <input type="email" class="form-control" id="fieldEmail" placeholder="camille@domaine.fr" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Numéro de téléphone *</label>
+                                <input type="tel" class="form-control" id="fieldPhone" placeholder="06 12 34 56 78" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Date souhaitée de l'événement / tournage *</label>
+                                <input type="date" class="form-control" id="fieldDate" required>
+                            </div>
+
+                            <div class="form-group full-width" id="companyFieldGroup" style="display: none;">
+                                <label class="form-label">Nom de votre activité / Compte Instagram ou TikTok</label>
+                                <input type="text" class="form-control" id="fieldCompany" placeholder="Ex: Studio Flore — @studioflore">
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label class="form-label">Lieu de la prestation (Ville / Département) *</label>
+                                <input type="text" class="form-control" id="fieldLocation" placeholder="Ex: Toulouse et alentours" required>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label class="form-label">Détails de votre projet, ambiance souhaitée, besoins spécifiques *</label>
+                                <textarea class="form-control" id="fieldDetails" placeholder="Décrivez votre événement, vos attentes en vidéo/photo, le nombre d'heures estimé..." required></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="submitBookingBtn" style="width: 100%; padding: 15px; font-size: 1rem;">
+                            Envoyer ma demande & Générer le dossier PDF
+                        </button>
+                    </form>
+
+                    <!-- CONFIRMATION APRÈS ENVOI -->
+                    <div id="confirmationState" class="confirmation-panel" style="display: none;">
+                        <h3 id="confTitle" style="font-size: 1.9rem; margin-bottom: 10px;">Demande transmise avec succès</h3>
+                        <p id="confMessage" style="color: var(--khaki-dark); max-width: 540px; margin: 0 auto 14px;">
+                            Merci <strong id="confClientName"></strong> ! Votre fiche récapitulative PDF a été générée et transmise à <strong>delannoyfrankreich1914@gmail.com</strong>. Je vous recontacte très rapidement.
+                        </p>
+                        <p id="confNotice" style="display: none; font-size: 0.88rem; color: var(--brown-deep); background: rgba(255,255,255,0.7); padding: 12px 16px; border-radius: var(--radius-sm); max-width: 540px; margin: 0 auto 20px;"></p>
+                        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                            <a id="confMailtoBtn" href="#" class="btn btn-powder" style="display: none;">
+                                Envoyer par e-mail via ma messagerie
+                            </a>
+                            <button type="button" class="btn btn-primary" onclick="downloadGeneratedPdf()">
+                                Télécharger mon récapitulatif PDF
+                            </button>
+                            <a href="index.html" class="btn btn-outline">Retour à l'accueil</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">Maison Nacre</div>
+                    <p style="color: rgba(246,241,234,0.8); font-size: 0.92rem; max-width: 340px;">
+                        Photographie & création vidéo sur mesure pour particuliers et professionnels.
+                    </p>
+                </div>
+                <div>
+                    <h4 style="color: var(--powder-pink); margin-bottom: 14px; font-size: 1.15rem;">Navigation</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Accueil</a></li>
+                        <li><a href="prestations.html">Mes Services</a></li>
+                        <li><a href="index.html#a-propos">À Propos</a></li>
+                        <li><a href="index.html#faq">FAQ</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="color: var(--powder-pink); margin-bottom: 14px; font-size: 1.15rem;">Réseaux Sociaux</h4>
+                    <div class="footer-social-list">
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Instagram" title="Instagram">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2m0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95zm8.95 1.35a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3M12 6.85A5.15 5.15 0 1 1 6.85 12 5.15 5.15 0 0 1 12 6.85m0 1.8A3.35 3.35 0 1 0 15.35 12 3.35 3.35 0 0 0 12 8.65"/></svg>
+                        </a>
+                        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="TikTok" title="TikTok">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82s.51.5 0 0A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48"/></svg>
+                        </a>
+                        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="YouTube" title="YouTube">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42A2.5 2.5 0 0 0 2.42 7.19 26 26 0 0 0 2 12a26 26 0 0 0 .42 4.81 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.42-4.81M10 15V9l5.2 3z"/></svg>
+                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Facebook" title="Facebook">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.5l.5-3H13V9.5c0-.28.22-.5.5-.5"/></svg>
+                        </a>
+                    </div>
+                    <p style="color: rgba(246,241,234,0.78); font-size: 0.88rem;">
+                        Contact direct : <a href="mailto:delannoyfrankreich1914@gmail.com" style="color: var(--powder-pink); text-decoration: underline;">delannoyfrankreich1914@gmail.com</a>
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © 2026 Maison Nacre — Photographie & Vidéo sur Mesure.
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALE AUTHENTIFICATION CLIENT -->
+    <div class="modal-backdrop" id="authModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeAuthModal()">×</button>
+            <h3 style="font-size: 1.85rem; text-align: center;">Espace Client</h3>
+            <p style="text-align: center; font-size: 0.9rem; color: var(--khaki-muted); margin-top: 4px;">
+                Connectez-vous ou inscrivez-vous pour enregistrer votre demande.
+            </p>
+
+            <div class="auth-tabs">
+                <button class="auth-tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Connexion</button>
+                <button class="auth-tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Inscription</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleAuthSubmit(event, 'login')">
+                <div class="form-group">
+                    <label class="form-label">Adresse e-mail</label>
+                    <input type="email" class="form-control" id="loginEmail" placeholder="exemple@domaine.fr" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="loginPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Se connecter</button>
+            </form>
+
+            <form id="registerForm" style="display: none;" onsubmit="handleAuthSubmit(event, 'register')">
+                <div class="form-group">
+                    <label class="form-label">Nom complet</label>
+                    <input type="text" class="form-control" id="regName" placeholder="Camille Laurent" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Adresse e-mail</label>
+                    <input type="email" class="form-control" id="regEmail" placeholder="camille@domaine.fr" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Téléphone</label>
+                    <input type="tel" class="form-control" id="regPhone" placeholder="06 12 34 56 78" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="regPassword" placeholder="Choisissez un mot de passe" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Créer mon compte</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-notification" id="toast"></div>
+    <script src="js/app.js"></script>
+</body>
+</html>
