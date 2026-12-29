@@ -3,13 +3,19 @@
    ========================================================================== */
 
 const VENDOR_EMAIL = "delannoyfrankreich1914@gmail.com";
+// Envoi instantané Gmail + PDF SANS activation (voir google-apps-script/Code.gs)
+// Collez ici votre URL "/exec" Google Apps Script après déploiement :
+const GOOGLE_SCRIPT_ENDPOINT = "";
 // URL de votre endpoint backend PHP (si hébergé sur un serveur PHP)
 const BACKEND_MAIL_ENDPOINT = "backend/send_booking.php";
-// Fallback automatique sans serveur PHP (nécessite http:// ou https:// + activation unique au 1er envoi)
+// Fallback automatique sans serveur PHP ni Apps Script (nécessite http:// ou https://)
 const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${VENDOR_EMAIL}`;
 
 let lastGeneratedPdfDoc = null;
 let lastPdfFilename = "Demande_Prestation_Maison_Nacre.pdf";
+let currentOrdersFilter = "all";
+let pendingDeleteOrderId = null;
+let pendingDeleteTimer = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     updateHeaderAuthUI();
@@ -17,6 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initHeroTypewriter();
     initBookingPageData();
     initContactPageData();
+    renderOrdersPage();
     initPortfolioCarousel();
 });
 
@@ -243,16 +250,22 @@ function handleAuthSubmit(event, mode) {
     }
 
     localStorage.setItem("maison_nacre_client", JSON.stringify(clientData));
+    currentOrdersFilter = "all";
     closeAuthModal();
     updateHeaderAuthUI();
     initBookingPageData();
+    initContactPageData();
+    renderOrdersPage();
     showToast(`Bienvenue ${clientData.name}, vous êtes connecté(e).`);
 }
 
 function logoutClient() {
     localStorage.removeItem("maison_nacre_client");
+    currentOrdersFilter = "all";
+    clearPendingDelete();
     updateHeaderAuthUI();
     initBookingPageData();
+    renderOrdersPage();
     showToast("Vous avez été déconnecté(e).");
 }
 
@@ -260,13 +273,22 @@ function updateHeaderAuthUI() {
     const container = document.getElementById("headerAuthArea");
     const mobileContainer = document.getElementById("mobileAuthArea");
     const client = getCurrentClient();
+    const orderCount = client ? getClientOrders(client.email).length : 0;
+    const countBadge = orderCount > 0
+        ? `<span class="user-pill-count" aria-label="${orderCount} commande${orderCount > 1 ? "s" : ""}">${orderCount}</span>`
+        : "";
+
+    document.querySelectorAll(".nav-auth-only").forEach((el) => {
+        el.style.display = client ? "" : "none";
+    });
 
     if (container) {
         if (client) {
             container.innerHTML = `
-                <div class="user-pill">
+                <a href="commandes.html" class="user-pill" title="Voir mes commandes">
                     <span>${escapeHtml(client.name)}</span>
-                </div>
+                    ${countBadge}
+                </a>
                 <button class="btn btn-outline btn-sm" onclick="logoutClient()">Déconnexion</button>
             `;
         } else {
@@ -280,9 +302,10 @@ function updateHeaderAuthUI() {
     if (mobileContainer) {
         if (client) {
             mobileContainer.innerHTML = `
-                <div class="user-pill">
+                <a href="commandes.html" class="user-pill" onclick="closeMobileMenu()" title="Voir mes commandes">
                     <span>${escapeHtml(client.name)}</span>
-                </div>
+                    ${countBadge}
+                </a>
                 <button class="btn btn-outline btn-sm" onclick="closeMobileMenu(); logoutClient()">Déconnexion</button>
             `;
         } else {
@@ -456,6 +479,23 @@ function buildBookingPdf(data) {
     return doc;
 }
 
+async function trySendViaGoogleScript(payload) {
+    if (!GOOGLE_SCRIPT_ENDPOINT) return { ok: false };
+    try {
+        // text/plain évite le preflight CORS OPTIONS non géré par Google Apps Script
+        const response = await fetch(GOOGLE_SCRIPT_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+        if (!response.ok) return { ok: false };
+        const data = await response.json().catch(() => null);
+        return { ok: Boolean(data && data.success), method: "google_script" };
+    } catch {
+        return { ok: false };
+    }
+}
+
 async function trySendViaPhp(bookingData, pdfFilename, pdfBase64) {
     try {
         const response = await fetch(BACKEND_MAIL_ENDPOINT, {
@@ -561,15 +601,32 @@ async function submitBookingForm(event) {
         const pdfBase64 = pdfDoc.output("datauristring").split(",")[1];
         const pdfBlob = pdfDoc.output("blob");
 
+        const orderId = generateOrderRef();
         const isFileProtocol = window.location.protocol === "file:";
         let sendResult = { ok: false, method: isFileProtocol ? "file" : "none" };
 
         if (!isFileProtocol) {
-            sendResult = await trySendViaPhp(bookingData, lastPdfFilename, pdfBase64);
+            // 1. Priorité : envoi instantané Gmail + PDF via Google Apps Script (zéro activation)
+            sendResult = await trySendViaGoogleScript({
+                type: "booking",
+                orderId,
+                ...bookingData,
+                pdfFilename: lastPdfFilename,
+                pdfBase64
+            });
+            // 2. Fallback serveur PHP (si hébergé sur serveur PHP)
+            if (!sendResult.ok) {
+                sendResult = await trySendViaPhp(bookingData, lastPdfFilename, pdfBase64);
+            }
+            // 3. Fallback FormSubmit (si Apps Script non configuré et PHP absent)
             if (!sendResult.ok) {
                 sendResult = await trySendViaFormSubmit(bookingData, pdfBlob, lastPdfFilename);
             }
         }
+
+        // Enregistrement dans l'historique local de commandes du client
+        recordClientOrder(bookingData, lastPdfFilename, sendResult, orderId);
+        updateHeaderAuthUI();
 
         // 3. Affichage de l'écran de confirmation client avec statut réel d'envoi
         document.getElementById("bookingForm").style.display = "none";
@@ -639,7 +696,277 @@ function downloadGeneratedPdf() {
 }
 
 /* --------------------------------------------------------------------------
-   4. PAGE CONTACT : PRÉ-REMPLISSAGE & ENVOI DIRECT
+   4. ESPACE CLIENT : HISTORIQUE DES COMMANDES (commandes.html)
+   -------------------------------------------------------------------------- */
+const ORDERS_STORAGE_KEY = "maison_nacre_orders";
+
+function normalizeEmail(email) {
+    return String(email || "").trim().toLowerCase();
+}
+
+function getAllOrders() {
+    try {
+        const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveAllOrders(orders) {
+    try {
+        localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
+    } catch {
+        // Ignorer si le stockage local est indisponible ou plein
+    }
+}
+
+function getClientOrders(email) {
+    const normalized = normalizeEmail(email);
+    if (!normalized) return [];
+    return getAllOrders()
+        .filter((order) => normalizeEmail(order.accountEmail || order.email) === normalized)
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+function generateOrderRef() {
+    const year = new Date().getFullYear();
+    const random = Math.floor(1000 + Math.random() * 9000);
+    return `MN-${year}-${random}`;
+}
+
+function recordClientOrder(bookingData, pdfFilename, sendResult, orderId) {
+    const activeClient = getCurrentClient();
+    const orders = getAllOrders();
+    const newOrder = {
+        id: orderId || generateOrderRef(),
+        createdAt: new Date().toISOString(),
+        accountEmail: normalizeEmail(activeClient ? activeClient.email : bookingData.email),
+        status: bookingData.status,
+        service: bookingData.service,
+        fullName: bookingData.fullName,
+        email: bookingData.email,
+        phone: bookingData.phone,
+        date: bookingData.date,
+        company: bookingData.company || "",
+        location: bookingData.location,
+        details: bookingData.details,
+        pdfFilename,
+        sendMethod: sendResult && sendResult.ok ? sendResult.method : "fallback",
+        orderStatus: sendResult && sendResult.ok ? "sent" : "pending"
+    };
+    orders.unshift(newOrder);
+    saveAllOrders(orders);
+    return newOrder;
+}
+
+function formatFrenchDate(isoOrDate) {
+    if (!isoOrDate) return "—";
+    const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(isoOrDate);
+    const parsed = isDateOnly ? new Date(`${isoOrDate}T00:00:00`) : new Date(isoOrDate);
+    if (Number.isNaN(parsed.getTime())) return String(isoOrDate);
+    return parsed.toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+function clearPendingDelete() {
+    pendingDeleteOrderId = null;
+    if (pendingDeleteTimer) {
+        clearTimeout(pendingDeleteTimer);
+        pendingDeleteTimer = null;
+    }
+}
+
+function filterOrders(filter) {
+    currentOrdersFilter = filter;
+    clearPendingDelete();
+    document.querySelectorAll(".orders-filter-switcher .status-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.filter === filter);
+    });
+    renderOrdersPage();
+}
+
+function renderOrdersPage() {
+    const guestView = document.getElementById("ordersGuestView");
+    const clientView = document.getElementById("ordersClientView");
+    const listContainer = document.getElementById("ordersList");
+    const emptyState = document.getElementById("ordersEmptyState");
+    if (!guestView || !clientView || !listContainer || !emptyState) return;
+
+    const client = getCurrentClient();
+    if (!client) {
+        guestView.style.display = "block";
+        clientView.style.display = "none";
+        return;
+    }
+
+    guestView.style.display = "none";
+    clientView.style.display = "block";
+
+    const emailEl = document.getElementById("ordersClientEmail");
+    if (emailEl) emailEl.textContent = client.email;
+
+    const allClientOrders = getClientOrders(client.email);
+    const sentCount = allClientOrders.filter((o) => o.orderStatus === "sent").length;
+    const pendingCount = allClientOrders.filter((o) => o.orderStatus !== "sent").length;
+
+    const totalEl = document.getElementById("ordersTotalCount");
+    const sentEl = document.getElementById("ordersSentCount");
+    const pendingEl = document.getElementById("ordersPendingCount");
+    if (totalEl) totalEl.textContent = String(allClientOrders.length);
+    if (sentEl) sentEl.textContent = String(sentCount);
+    if (pendingEl) pendingEl.textContent = String(pendingCount);
+
+    document.querySelectorAll(".orders-filter-switcher .status-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.filter === currentOrdersFilter);
+    });
+
+    const filteredOrders = currentOrdersFilter === "all"
+        ? allClientOrders
+        : allClientOrders.filter((order) => order.status === currentOrdersFilter);
+
+    if (filteredOrders.length === 0) {
+        listContainer.innerHTML = "";
+        emptyState.style.display = "block";
+        const emptyTitle = document.getElementById("ordersEmptyTitle");
+        const emptyDesc = document.getElementById("ordersEmptyDesc");
+        if (allClientOrders.length > 0) {
+            if (emptyTitle) emptyTitle.textContent = `Aucune commande « ${currentOrdersFilter} »`;
+            if (emptyDesc) emptyDesc.textContent = "Essayez un autre filtre ou créez une nouvelle demande pour ce profil.";
+        } else {
+            if (emptyTitle) emptyTitle.textContent = "Vous n'avez pas encore de demande enregistrée";
+            if (emptyDesc) emptyDesc.textContent = "Choisissez une prestation et envoyez votre premier formulaire : votre dossier apparaîtra automatiquement ici avec son récapitulatif PDF.";
+        }
+        return;
+    }
+
+    emptyState.style.display = "none";
+    listContainer.innerHTML = filteredOrders.map((order) => {
+        const isSent = order.orderStatus === "sent";
+        const statusBadgeClass = isSent ? "is-sent" : "is-pending";
+        const statusLabel = isSent ? "Transmise" : "À finaliser";
+        const safeId = escapeHtml(order.id);
+        const mailtoBtn = !isSent
+            ? `<a href="${escapeHtml(buildMailtoFallbackUrl(order))}" class="btn btn-powder btn-sm">Envoyer par e-mail</a>`
+            : "";
+        const companyItem = order.status === "Professionnel" && order.company
+            ? `
+                <div class="order-meta-item">
+                    <span class="order-meta-label">Activité / Réseaux</span>
+                    <span class="order-meta-value">${escapeHtml(order.company)}</span>
+                </div>
+            `
+            : "";
+        const isConfirmingDelete = pendingDeleteOrderId === order.id;
+
+        return `
+            <article class="order-card" data-order-id="${safeId}">
+                <div class="order-card-top">
+                    <div class="order-ref-group">
+                        <span class="order-ref">Réf. ${safeId}</span>
+                        <span class="order-created-at">Demande enregistrée le ${escapeHtml(formatFrenchDate(order.createdAt))}</span>
+                    </div>
+                    <div class="order-badges">
+                        <span class="service-badge">${escapeHtml(order.status)}</span>
+                        <span class="order-status-badge ${statusBadgeClass}">${statusLabel}</span>
+                    </div>
+                </div>
+
+                <h2 class="order-card-title">${escapeHtml(order.service)}</h2>
+
+                <div class="order-meta-grid">
+                    <div class="order-meta-item">
+                        <span class="order-meta-label">Date souhaitée</span>
+                        <span class="order-meta-value">${escapeHtml(formatFrenchDate(order.date))}</span>
+                    </div>
+                    <div class="order-meta-item">
+                        <span class="order-meta-label">Lieu</span>
+                        <span class="order-meta-value">${escapeHtml(order.location || "—")}</span>
+                    </div>
+                    <div class="order-meta-item">
+                        <span class="order-meta-label">Téléphone</span>
+                        <span class="order-meta-value">${escapeHtml(order.phone || "—")}</span>
+                    </div>
+                    <div class="order-meta-item">
+                        <span class="order-meta-label">E-mail de contact</span>
+                        <span class="order-meta-value">${escapeHtml(order.email || "—")}</span>
+                    </div>
+                    ${companyItem}
+                </div>
+
+                ${order.details ? `
+                    <div class="order-details-box">
+                        <span class="order-meta-label">Détails du projet</span>
+                        <p>${escapeHtml(order.details)}</p>
+                    </div>
+                ` : ""}
+
+                <div class="order-card-actions">
+                    <div class="order-actions-primary">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="downloadOrderPdf('${safeId}')">
+                            Télécharger le PDF
+                        </button>
+                        ${mailtoBtn}
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm btn-order-delete${isConfirmingDelete ? " is-confirming" : ""}" onclick="deleteClientOrder('${safeId}')">
+                        ${isConfirmingDelete ? "Confirmer la suppression" : "Supprimer"}
+                    </button>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+function downloadOrderPdf(orderId) {
+    const client = getCurrentClient();
+    if (!client) return;
+    const order = getClientOrders(client.email).find((o) => o.id === orderId);
+    if (!order) {
+        showToast("Impossible de retrouver cette commande.");
+        return;
+    }
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Le générateur PDF est en cours de chargement, réessayez.");
+        return;
+    }
+    const pdfDoc = buildBookingPdf(order);
+    const filename = order.pdfFilename || `Demande_${order.status}_${order.id}.pdf`;
+    pdfDoc.save(filename);
+    showToast("Récapitulatif PDF téléchargé.");
+}
+
+function deleteClientOrder(orderId) {
+    const client = getCurrentClient();
+    if (!client) return;
+
+    if (pendingDeleteOrderId !== orderId) {
+        clearPendingDelete();
+        pendingDeleteOrderId = orderId;
+        renderOrdersPage();
+        pendingDeleteTimer = setTimeout(() => {
+            pendingDeleteOrderId = null;
+            renderOrdersPage();
+        }, 4500);
+        return;
+    }
+
+    clearPendingDelete();
+    const accountEmail = normalizeEmail(client.email);
+    const remaining = getAllOrders().filter(
+        (order) => !(order.id === orderId && normalizeEmail(order.accountEmail || order.email) === accountEmail)
+    );
+    saveAllOrders(remaining);
+    updateHeaderAuthUI();
+    renderOrdersPage();
+    showToast("Commande supprimée de votre historique.");
+}
+
+/* --------------------------------------------------------------------------
+   5. PAGE CONTACT : PRÉ-REMPLISSAGE & ENVOI DIRECT
    -------------------------------------------------------------------------- */
 function initContactPageData() {
     const contactName = document.getElementById("contactName");
@@ -676,29 +1003,39 @@ async function submitContactForm(event) {
         let sent = false;
 
         if (!isFileProtocol) {
-            try {
-                const response = await fetch(`https://formsubmit.co/ajax/${VENDOR_EMAIL}`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Accept: "application/json"
-                    },
-                    body: JSON.stringify({
-                        _subject: `[Contact Maison Nacre] ${contactData.subject} — ${contactData.name}`,
-                        _replyto: contactData.email,
-                        _captcha: "false",
-                        _template: "table",
-                        Nom: contactData.name,
-                        email: contactData.email,
-                        Telephone: contactData.phone || "Non renseigné",
-                        Objet: contactData.subject,
-                        Message: contactData.message
-                    })
-                });
-                const result = await response.json().catch(() => null);
-                sent = response.ok && Boolean(result && (result.success === true || result.success === "true"));
-            } catch {
-                sent = false;
+            // 1. Priorité : envoi instantané Gmail via Google Apps Script (zéro activation)
+            const gsResult = await trySendViaGoogleScript({
+                type: "contact",
+                ...contactData
+            });
+            sent = gsResult.ok;
+
+            // 2. Fallback FormSubmit si Apps Script non configuré ou indisponible
+            if (!sent) {
+                try {
+                    const response = await fetch(`https://formsubmit.co/ajax/${VENDOR_EMAIL}`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Accept: "application/json"
+                        },
+                        body: JSON.stringify({
+                            _subject: `[Contact Maison Nacre] ${contactData.subject} — ${contactData.name}`,
+                            _replyto: contactData.email,
+                            _captcha: "false",
+                            _template: "table",
+                            Nom: contactData.name,
+                            email: contactData.email,
+                            Telephone: contactData.phone || "Non renseigné",
+                            Objet: contactData.subject,
+                            Message: contactData.message
+                        })
+                    });
+                    const result = await response.json().catch(() => null);
+                    sent = response.ok && Boolean(result && (result.success === true || result.success === "true"));
+                } catch {
+                    sent = false;
+                }
             }
         }
 

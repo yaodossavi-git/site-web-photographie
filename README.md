@@ -33,6 +33,13 @@ Conçu en HTML, CSS et JavaScript vanilla, avec génération automatique d'une f
     2. Passerelle **FormSubmit AJAX** (si aucun serveur PHP ne répond).
     3. **Fallback hors ligne / erreur** : téléchargement automatique du PDF et bouton `mailto:` pré-rempli.
 
+- **Mes Commandes (`commandes.html`)**
+  - Espace personnel accessible uniquement aux utilisateurs connectés (lien **Mes Commandes** affiché dans la navigation et pastille de profil cliquable avec compteur de commandes).
+  - Écran d'invitation à la connexion / inscription pour les visiteurs non connectés, avec mise à jour immédiate après authentification.
+  - Compteurs synthétiques (*Total*, *Demandes transmises*, *À finaliser par e-mail*) et filtres par profil (**Toutes**, **Particulier**, **Professionnel**).
+  - Cartes de commande complètes (référence, date de demande, statut d'envoi, prestation, date souhaitée, lieu, coordonnées, détails du projet).
+  - Retéléchargement du **PDF** récapitulatif pour chaque commande, bouton `mailto:` si l'envoi automatique a échoué, et suppression avec confirmation en deux clics.
+
 - **Contact (`contact.html`)**
   - Colonne éditoriale avec coordonnées (e-mail, localisation Toulouse, disponibilités lun–sam 9h–19h, réseaux sociaux).
   - Formulaire de contact direct avec pré-remplissage client, sélection d'objet, envoi via **FormSubmit AJAX** et fallback `mailto:` si l'envoi automatique est indisponible.
@@ -46,6 +53,7 @@ site-web-photographie/
 ├── index.html                  # Page d'accueil (Hero, Portfolio, À Propos, FAQ, Auth)
 ├── prestations.html            # Choix du profil (Particulier / Pro) et de la prestation
 ├── reservation.html            # Formulaire de réservation + génération PDF (jsPDF)
+├── commandes.html              # Espace client : historique des commandes connectées
 ├── contact.html                # Coordonnées et messagerie directe
 ├── css/
 │   ├── style.css               # Design system, responsive, animations & composants UI
@@ -55,6 +63,8 @@ site-web-photographie/
 │   └── app.js                  # Machine à écrire, menu mobile, auth, PDF, envoi e-mail, carrousel, FAQ, toast
 ├── images/
 │   └── logo_site.png           # Logo officiel Maison Nacre
+├── google-apps-script/
+│   └── Code.gs                 # Envoi Gmail instantané + PDF sans FormSubmit
 └── README.md
 ```
 
@@ -105,15 +115,33 @@ Vous pouvez aussi utiliser l'extension **Live Server** de VS Code (`http://local
 
 ## Déploiement & configuration e-mail
 
+### Solution recommandée : envoi instantané Gmail (sans FormSubmit, gratuit & avec PDF)
+
+Le fichier `google-apps-script/Code.gs` permet de recevoir instantanément chaque commande (avec la vraie pièce jointe PDF) et chaque message de contact dans `delannoyfrankreich1914@gmail.com`, **sans aucune activation à refaire** et même sur un hébergement statique (GitHub Pages, Netlify, Vercel) :
+
+1. Connectez-vous avec `delannoyfrankreich1914@gmail.com` sur [script.google.com](https://script.google.com/) et créez un **Nouveau projet**.
+2. Remplacez le contenu de `Code.gs` par celui de `google-apps-script/Code.gs`.
+3. Cliquez sur **Déployer → Nouveau déploiement → Application Web** :
+   - *Exécuter en tant que* : **Moi** (`delannoyfrankreich1914@gmail.com`)
+   - *Qui a accès* : **Tout le monde**
+4. Autorisez l'accès Gmail, copiez l'URL se terminant par `/exec`, puis collez-la dans `js/app.js` :
+   ```js
+   const GOOGLE_SCRIPT_ENDPOINT = "https://script.google.com/macros/s/.../exec";
+   ```
+
+Une fois cette URL renseignée, `js/app.js` l'utilise automatiquement en priorité (et n'affiche plus le message d'activation FormSubmit).
+
+### Fallback (PHP / FormSubmit)
+
 1. **Hébergement** : déployez l'ensemble des fichiers sur un hébergement statique (**GitHub Pages**, **Netlify**, **Vercel**) ou sur un serveur **PHP** (pour utiliser `send_booking.php`).
-2. **Destinataire** : les demandes de réservation et messages de contact sont configurés pour arriver sur `delannoyfrankreich1914@gmail.com` (constante `VENDOR_EMAIL` dans `js/app.js` et variable `$to` dans `send_booking.php`).
-3. **Activation FormSubmit** : lors du **tout premier envoi** via FormSubmit, ouvrez la boîte `delannoyfrankreich1914@gmail.com` (pensez à vérifier les spams) et cliquez sur le lien d'activation unique.
+2. **Destinataire** : les demandes de réservation et messages de contact sont configurés pour arriver sur `delannoyfrankreich1914@gmail.com` (constante `VENDOR_EMAIL` dans `js/app.js`, `ADMIN_EMAIL` dans `Code.gs` et `$to` dans `send_booking.php`).
+3. **Activation FormSubmit** : utilisée uniquement si `GOOGLE_SCRIPT_ENDPOINT` est vide et qu'aucun serveur PHP n'est actif. Lors du tout premier envoi, cliquez sur le lien d'activation unique envoyé à `delannoyfrankreich1914@gmail.com`.
 
 ---
 
 ## Notes techniques & points à personnaliser
 
-- **Espace client (`localStorage`)** : l'inscription/connexion fonctionne actuellement côté navigateur uniquement (`maison_nacre_accounts` et `maison_nacre_client` dans `localStorage`) pour pré-remplir les formulaires — aucun mot de passe n'est stocké ni vérifié côté serveur.
+- **Espace client & commandes (`localStorage`)** : l'inscription/connexion et l'historique des commandes fonctionnent actuellement côté navigateur uniquement (`maison_nacre_accounts`, `maison_nacre_client` et `maison_nacre_orders` dans `localStorage`) — aucun mot de passe ni commande n'est stocké en base de données côté serveur.
 - **Liens réseaux sociaux** : les liens Instagram, TikTok, YouTube et Facebook dans le pied de page et sur `contact.html` pointent actuellement vers les pages d'accueil génériques des plateformes ; pensez à les remplacer par les URL exactes des comptes Maison Nacre.
 - **Mise en ligne Git** : dépôt associé `https://github.com/yaodossavi-git/site-web-photographie.git` (branche `main`).
 
